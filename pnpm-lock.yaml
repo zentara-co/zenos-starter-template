@@ -18,6 +18,12 @@ importers:
         specifier: ^0.56.0
         version: 0.56.0
 
+  packages/create-zenos-app:
+    dependencies:
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
+
   templates/astro:
     dependencies:
       '@astrojs/react':

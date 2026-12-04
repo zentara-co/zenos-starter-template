@@ -10,6 +10,18 @@ Five independent TypeScript starters using React 19, [Zenos UI](https://zenos-ui
 
 ## Run a starter
 
+Generate a standalone application with the public CLI after its first npm release:
+
+```sh
+bunx @zentara-co/create-zenos-app@latest my-app
+```
+
+The CLI offers all five frameworks and asks whether to initialize Git and install
+dependencies with Bun. See [the CLI README](packages/create-zenos-app/README.md)
+for options and local development instructions.
+
+To run a starter in this workspace:
+
 Use Node.js 22.14 or newer and pnpm 10.12.4.
 
 ```sh

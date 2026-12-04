@@ -1,0 +1,36 @@
+{
+  "name": "@zentara-co/create-zenos-app",
+  "version": "0.1.0",
+  "description": "Create a Zenos application with your preferred framework",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zentara-co/zenos-starter-template.git",
+    "directory": "packages/create-zenos-app"
+  },
+  "bin": {
+    "create-zenos-app": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build",
+    "test": "node --test test/*.test.mjs",
+    "lint": "node --check src/index.js && node --check src/project.js && node --check scripts/build.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "engines": {
+    "bun": ">=1.2.0",
+    "node": ">=22.14.0"
+  }
+}

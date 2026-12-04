@@ -14,9 +14,9 @@ When preparing a release:
 4. Push the release commit and tags with `git push --follow-tags`.
 
 The repository root and starter templates are private and are excluded from
-versioning and tagging. The future public `@zentara-co/create-zenos-app` package
-should live in `packages/create-zenos-app`, have its own version, omit
-`"private": true`, and set `publishConfig.access` to `public`.
+versioning and tagging. The public `@zentara-co/create-zenos-app` package lives
+in `packages/create-zenos-app` and sets `publishConfig.access` to `public`.
 
-No public package exists yet, so there is currently nothing to version or publish.
+The initial package version is `0.1.0`; it can be published without a changeset.
+For subsequent updates, record a changeset before running `pnpm version-packages`.
 Release commands are manual; this setup does not add a publishing workflow.
