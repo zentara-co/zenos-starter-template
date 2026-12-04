@@ -1,51 +1,182 @@
+<img src="https://raw.githubusercontent.com/zentara-co/zenos-starter-template/main/templates/vite/public/zenos.svg" alt="Zenos" width="88" />
+
 # Create Zenos App
 
-Create an independent TypeScript starter with Zenos UI, Tailwind CSS, Oxfmt,
-and Oxlint. Choose Vite, Next.js, Astro, React Router, or TanStack Start.
+Create a React 19 and TypeScript application with [Zenos UI](https://zenos-ui.pages.dev), Tailwind CSS v4, Oxfmt, and Oxlint. Choose Vite, Next.js, Astro, React Router, or TanStack Start. Each generated application owns its source and dependencies and runs independently of the template repository.
 
-Requires Bun 1.2 or newer and Node.js 22.14 or newer for framework tools.
-Git is optional.
+`@zentara-co/create-zenos-app` is a public npm package. Run its executable with Bun without installing it in your application:
+
+```sh
+bunx @zentara-co/create-zenos-app@latest my-app
+cd my-app
+bun run dev
+```
+
+[GitHub](https://github.com/zentara-co/zenos-starter-template) · [Zenos documentation](https://zenos-ui.pages.dev/getting-started/introduction/) · [Report an issue](https://github.com/zentara-co/zenos-starter-template/issues)
+
+## Requirements
+
+- Bun 1.2 or newer to run the CLI and install dependencies.
+- Node.js 22.14 or newer for framework tools.
+- Git if you choose to initialize a repository.
+
+Installation from the public npm registry does not require a login, token, or repository access.
+
+## Interactive setup
+
+Omit the project name to enter it at the prompt:
 
 ```sh
 bunx @zentara-co/create-zenos-app@latest
-bunx @zentara-co/create-zenos-app@latest my-app
 ```
 
-The CLI asks for a project name if omitted, then asks you to select a framework.
-The Git initialization and Bun dependency installation prompts each offer
-Yes and No, with Yes selected by default. Use arrow keys and Enter to choose.
-Press Ctrl+C to cancel before any project files are written.
+The CLI asks for a name, then offers five frameworks. Vite is selected initially. Supplying `my-app` in the command skips the name prompt.
 
-Project names use lowercase letters, numbers, hyphens, or underscores, starting
-with a letter or number. Existing nonempty directories are never overwritten.
+The remaining prompts use single-choice options:
 
-For a run without prompts, provide all choices:
+```text
+Initialize a new git repository?
+  ● Yes
+  ○ No
+
+Install dependencies with bun?
+  ● Yes
+  ○ No
+```
+
+Both default to Yes. Use the arrow keys and Enter to choose. Press Ctrl+C during setup to cancel before the CLI writes project files.
+
+The project is created inside your current directory. Names must contain 1–100 lowercase letters, numbers, hyphens, or underscores, beginning with a letter or number. Reserved names such as `node_modules` are rejected. Names are directory names, not paths: `.` and `../my-app` are not supported.
+
+Existing empty directories can be used. Nonempty directories and symlink destinations are rejected.
+
+## Choose a framework
+
+- `vite`: Vite + React for a client-rendered application, on port **5173**.
+- `nextjs`: Next.js App Router, on port **3000**.
+- `astro`: Astro with a hydrated React island, on port **4321**.
+- `react-router`: React Router framework mode with server rendering, on port **5174**.
+- `tanstack-start`: TanStack Start with file routes and server rendering, on port **3001**.
+
+Pass the template name to skip framework selection:
+
+```sh
+bunx @zentara-co/create-zenos-app@latest my-app --template nextjs
+```
+
+Templates are bundled with each CLI version. Existing projects keep the files they were generated with; updating the CLI does not update an application's source or dependencies.
+
+## Command reference
+
+```text
+bunx @zentara-co/create-zenos-app@latest [project-name] [options]
+
+--template <name>  vite, nextjs, astro, react-router, tanstack-start
+--git              Initialize Git without prompting
+--no-git           Skip Git initialization
+--install          Install dependencies with Bun without prompting
+--no-install       Skip dependency installation
+--help, -h         Show help
+--version, -v      Show the installed CLI version
+```
+
+Unspecified choices prompt in an interactive terminal. To run without prompts, provide all four choices:
 
 ```sh
 bunx @zentara-co/create-zenos-app@latest my-app --template vite --git --install
 ```
 
-Use `--no-git` or `--no-install` to skip either operation. Available templates:
-`vite`, `nextjs`, `astro`, `react-router`, and `tanstack-start`.
-Use `--help` for usage or `--version` for the installed CLI version.
+To copy a starter without initializing Git or installing dependencies:
 
-After creation:
+```sh
+bunx @zentara-co/create-zenos-app@latest my-app --template astro --no-git --no-install
+```
+
+A noninteractive invocation with missing choices exits with an error. Conflicting options such as `--git --no-git` are rejected.
+
+## What the CLI creates
+
+Each starter includes:
+
+- React 19, TypeScript, and framework configuration.
+- Zenos UI, Tailwind CSS v4, and `tw-animate-css`.
+- A starter page at `src/components/starter-page.tsx`.
+- A theme toggle with system preference support and persistence.
+- A font stylesheet for Montserrat, SUSE, Albert Sans, and Geist Mono.
+- Local SVG assets and an `ASSETS.md` attribution file.
+- Oxfmt, Oxlint, `.gitignore`, and an MIT license.
+- A README with Bun commands for that framework.
+
+The project name is written into `package.json`. If enabled, Git initialization creates a repository with a `main` branch, without a commit or remote. Installation runs `bun install` in the generated directory.
+
+Dependency directories, build output, framework-generated files, and source `.env` files are excluded from the template snapshot. An `.env.example` file is retained when present.
+
+## Develop your application
+
+If you skipped dependency installation:
 
 ```sh
 cd my-app
+bun install
+```
+
+Start development:
+
+```sh
 bun run dev
 ```
 
-If you skipped installation, run `bun install` first. Git initialization creates
-a repository with a `main` branch; it does not create a commit or configure a remote.
-If Git or installation fails, the project is kept and the CLI prints a retry command.
+All starters also provide:
 
-Templates are bundled with the package, so each release includes its own snapshot.
-Generated projects do not depend on the template repository.
+```sh
+bun run build
+bun run typecheck
+bun run lint
+bun run format
+bun run format:check
+```
 
-## Package development
+After building, use `bun run start` for Next.js and React Router. Use `bun run preview` for Vite, Astro, and TanStack Start.
 
-From the repository root:
+### Components and styling
+
+Replace `src/components/starter-page.tsx` with your application content. Zenos layout primitives and components are imported from `@zentara-co/zenos-ui`.
+
+`src/styles.css` imports Tailwind, Zenos's Tailwind entrypoint, `tw-animate-css`, and `src/fonts.css`. Add application overrides below those imports. The font stylesheet loads Latin variable fonts from jsDelivr with `font-display: swap`; you can replace these with self-hosted fonts.
+
+The theme toggle follows the system preference until a user chooses a theme, then stores it under `localStorage.theme`. The document bootstrap script uses the same key to apply the theme before first paint. Local brand and theme SVGs live in `public/`.
+
+For component setup and styling, see the [installation guide](https://zenos-ui.pages.dev/getting-started/installation/) and [quick start](https://zenos-ui.pages.dev/getting-started/quick-start/).
+
+## Troubleshooting
+
+### Git or dependency installation failed
+
+The CLI keeps the generated project, prints a retry command, and returns a nonzero exit status. Retry the failed operation from inside the project:
+
+```sh
+cd my-app
+git init
+bun install
+```
+
+Only retry the operation that failed. Confirm Git or Bun is on your PATH and that your dependency registry is reachable.
+
+### The destination already exists
+
+Choose a new project name or an existing empty directory. The CLI does not merge templates into an existing application.
+
+### A noninteractive run asks for more choices
+
+Supply the name, `--template`, either `--git` or `--no-git`, and either `--install` or `--no-install`. See the complete command above.
+
+### npm serves a placeholder version
+
+A `0.0.0-stage` version is a temporary placeholder created by npm staged publishing. A maintainer must approve the real release before it becomes publicly available. The package's `latest` tag must point to the intended published version. See [npm staged publishing](https://docs.npmjs.com/staged-publishing/).
+
+## Contributing
+
+The CLI source and five template sources live in the [starter repository](https://github.com/zentara-co/zenos-starter-template). For local development, clone the repository, enable pnpm 10.12.4, and run:
 
 ```sh
 pnpm install
@@ -54,16 +185,10 @@ pnpm --filter @zentara-co/create-zenos-app test
 bun packages/create-zenos-app/dist/index.js --help
 ```
 
-The build copies the CLI and packages the five repository templates, excluding
-dependencies, build output, generated framework files, and environment secrets.
-It also includes formatter and lint configuration, a Git ignore file, license,
-asset attribution, and README instructions for Bun. Both `prepack` and
-`prepublishOnly` rebuild the package before distribution.
+The package build refreshes `dist/` and bundled templates from the repository sources. Both `prepack` and `prepublishOnly` rebuild before distribution. The source repository uses Changesets for versions and changelogs; changes to bundled templates also require a CLI release.
 
-Use the repository's Changesets workflow for subsequent versions. Publishing is
-public under `@zentara-co`; it requires npm publishing access to that organization.
+See the [repository README](https://github.com/zentara-co/zenos-starter-template#readme) for workspace commands, browser verification, and the release process.
 
 ## License
 
-MIT. Third-party brand marks remain the property of their owners; see each
-template's ASSETS.md.
+MIT. See [LICENSE](https://github.com/zentara-co/zenos-starter-template/blob/main/packages/create-zenos-app/LICENSE). Third-party brand marks remain the property of their owners; asset sources are listed in each generated application's `ASSETS.md`.
