@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@zentara-co/zenos-ui/tailwind.css";
+@import "tw-animate-css";
+@import "./fonts.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  a[href],
+  button:enabled {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
