@@ -22,6 +22,15 @@ Choose another framework with `pnpm dev:nextjs`, `pnpm dev:astro`, `pnpm dev:rea
 
 Default development ports are 5173 for Vite, 3000 for Next.js, 4321 for Astro, 5174 for React Router, and 3001 for TanStack Start.
 
+## Package releases
+
+Changesets manages public package versions, changelogs, and release tags. Run
+`pnpm changeset` to record a package change, `pnpm version-packages` to prepare
+versions and changelogs, and `pnpm release` to publish and create local tags.
+After committing release changes, push the commit and tags with
+`git push --follow-tags`. See [.changeset/README.md](.changeset/README.md) for the
+release process. Private starter templates are excluded from releases.
+
 ## Workspace checks
 
 ```sh

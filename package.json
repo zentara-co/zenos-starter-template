@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish",
     "dev:vite": "pnpm --filter @zenos-starters/vite dev",
     "dev:nextjs": "pnpm --filter @zenos-starters/nextjs dev",
     "dev:astro": "pnpm --filter @zenos-starters/astro dev",
@@ -17,6 +20,7 @@
     "test:browser": "playwright test"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@playwright/test": "^1.65.2",
     "oxfmt": "^0.56.0"
   },
