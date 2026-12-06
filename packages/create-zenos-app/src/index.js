@@ -6,15 +6,24 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { checkDestination, createProject, frameworks, validateName } from "./project.js";
+import { decodePreset } from "./preset-stylesheet.generated.js";
 
 const usage = `Usage: bunx @zentara-co/create-zenos-app@latest [project-name] [options]
 
 Options:
   --template <name>  vite, nextjs, astro, react-router, tanstack-start
+  --preset <code>    Apply a Zenos Playground theme preset
+  --no-preset       Skip the preset prompt
   --git             Initialize Git without prompting
   --no-git          Skip Git initialization
   --install         Install dependencies with Bun without prompting
   --no-install      Skip dependency installation
+  --pointer         Use a pointer cursor on enabled buttons (default)
+  --no-pointer      Use the browser's default button cursor
+  --monorepo        Create a Bun workspace with the app in apps/web
+  --no-monorepo     Create a standalone app
+  --rtl             Configure right-to-left layout
+  --no-rtl          Use left-to-right layout
   --help, -h        Show help
   --version, -v     Show version`;
 
@@ -38,10 +47,18 @@ async function main() {
     allowPositionals: true,
     options: {
       template: { type: "string" },
+      preset: { type: "string" },
+      "no-preset": { type: "boolean" },
       git: { type: "boolean" },
       "no-git": { type: "boolean" },
       install: { type: "boolean" },
       "no-install": { type: "boolean" },
+      pointer: { type: "boolean" },
+      "no-pointer": { type: "boolean" },
+      monorepo: { type: "boolean" },
+      "no-monorepo": { type: "boolean" },
+      rtl: { type: "boolean" },
+      "no-rtl": { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -53,18 +70,24 @@ async function main() {
     );
   }
   if (positionals.length > 1) throw new Error("Pass only one project name.");
-  for (const key of ["git", "install"]) {
-    if (values[key] && values[`no-${key}`]) throw new Error(`Use either --${key} or --no-${key}.`);
+  for (const key of ["git", "install", "pointer", "monorepo", "rtl", "preset"]) {
+    if (values[key] !== undefined && values[`no-${key}`]) {
+      throw new Error(`Use either --${key} or --no-${key}.`);
+    }
   }
   if (values.template && !frameworks.some(({ value }) => value === values.template)) {
     throw new Error(`Unknown template: ${values.template}`);
   }
+  let preset = values.preset === undefined ? undefined : decodePreset(values.preset);
+  if (preset === null)
+    throw new Error("Provide a valid Zenos Playground preset with --preset <code>.");
   const needsPrompts =
     !positionals[0] ||
     !values.template ||
     (!values.git && !values["no-git"]) ||
     (!values.install && !values["no-install"]);
-  if (needsPrompts && !process.stdin.isTTY) {
+  const interactive = Boolean(process.stdin.isTTY);
+  if (needsPrompts && !interactive) {
     throw new Error(
       "Interactive terminal required. Supply a project name, --template, --git/--no-git, and --install/--no-install to run without prompts.",
     );
@@ -92,9 +115,10 @@ async function main() {
         initialValue: "vite",
       }),
     );
-  async function yesNo(key, message) {
+  async function yesNo(key, message, initialValue) {
     if (values[key]) return true;
     if (values[`no-${key}`]) return false;
+    if (!interactive) return initialValue;
     return answer(
       await select({
         message,
@@ -102,16 +126,36 @@ async function main() {
           { value: true, label: "Yes" },
           { value: false, label: "No" },
         ],
-        initialValue: true,
+        initialValue,
       }),
     );
   }
-  const git = await yesNo("git", "Initialize a new git repository?");
-  const install = await yesNo("install", "Install dependencies with bun?");
+  const pointer = await yesNo("pointer", "Use a pointer cursor on buttons?", true);
+  const monorepo = await yesNo("monorepo", "Create a monorepo?", false);
+  const rtl = await yesNo("rtl", "Enable RTL support?", false);
+  if (preset === undefined && interactive && !values["no-preset"]) {
+    const code = answer(
+      await text({
+        message: "Playground preset code (optional)",
+        placeholder: "z1100000",
+        validate: (value) =>
+          value?.trim() && !decodePreset(value)
+            ? "Enter a valid Zenos Playground preset code."
+            : undefined,
+      }),
+    );
+    preset = decodePreset(code) ?? undefined;
+  }
+  const git = await yesNo("git", "Initialize a new git repository?", true);
+  const install = await yesNo("install", "Install dependencies with bun?", true);
   const destination = await createProject({
     name,
     template,
+    preset,
     cwd: process.cwd(),
+    pointer,
+    monorepo,
+    rtl,
     templatesDirectory: fileURLToPath(new URL("../templates/", import.meta.url)),
   });
   let failed = false;

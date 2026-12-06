@@ -135,7 +135,7 @@ export function StarterPage() {
                 }
                 variant="primary"
                 size="lg"
-                className="min-h-12 w-full justify-center rounded-full text-center sm:w-44"
+                className="min-h-12 w-full justify-center text-center sm:w-44"
               >
                 Documentation
               </Button>
@@ -149,7 +149,7 @@ export function StarterPage() {
                 }
                 variant="ghost"
                 size="lg"
-                className="min-h-12 w-full justify-center rounded-full text-center sm:w-44"
+                className="min-h-12 w-full justify-center text-center sm:w-44"
               >
                 Playground
               </Button>

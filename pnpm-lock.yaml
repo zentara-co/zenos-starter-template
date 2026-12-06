@@ -30,8 +30,8 @@ importers:
         specifier: ^7.1.9
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@zentara-co/zenos-ui':
-        specifier: 0.2.5
-        version: 0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.2.7
+        version: 0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
@@ -76,8 +76,8 @@ importers:
   templates/nextjs:
     dependencies:
       '@zentara-co/zenos-ui':
-        specifier: 0.2.5
-        version: 0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.2.7
+        version: 0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: ^16.5.0
         version: 16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -125,8 +125,8 @@ importers:
         specifier: ^8.5.3
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@5.9.3)
       '@zentara-co/zenos-ui':
-        specifier: 0.2.5
-        version: 0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.2.7
+        version: 0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       isbot:
         specifier: ^5
         version: 5.2.5
@@ -183,8 +183,8 @@ importers:
         specifier: ^1.170.0
         version: 1.170.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
       '@zentara-co/zenos-ui':
-        specifier: 0.2.5
-        version: 0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.2.7
+        version: 0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.2.7
         version: 19.3.1
@@ -232,8 +232,8 @@ importers:
   templates/vite:
     dependencies:
       '@zentara-co/zenos-ui':
-        specifier: 0.2.5
-        version: 0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.2.7
+        version: 0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.2.7
         version: 19.3.1
@@ -1775,8 +1775,8 @@ packages:
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
 
-  '@zentara-co/zenos-ui@0.2.5':
-    resolution: {integrity: sha512-5nCindwUWzedZhLDwDl5yjn3IaHBz5yakrN3zJAkfIVfTtAhYGPibNyy6E24Hi16LLDXBtJC9tWWLHRjZgAFag==}
+  '@zentara-co/zenos-ui@0.2.7':
+    resolution: {integrity: sha512-DAy2MgCARzqeh9biubjEV1jqHvJd4dpct/WOQ83Ji8+eFXhL26FRuY4T9CzkzXaVupp9E8KX7qISVK/jTGgoaQ==}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
@@ -4874,7 +4874,7 @@ snapshots:
 
   '@vscode/l10n@0.0.18': {}
 
-  '@zentara-co/zenos-ui@0.2.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@zentara-co/zenos-ui@0.2.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       class-variance-authority: 0.7.1

@@ -1,6 +1,6 @@
 {
   "name": "@zentara-co/create-zenos-app",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Create a Zenos application with your preferred framework",
   "license": "MIT",
   "repository": {
@@ -24,7 +24,7 @@
     "prepack": "npm run build",
     "prepublishOnly": "npm run build",
     "test": "node --test test/*.test.mjs",
-    "lint": "node --check src/index.js && node --check src/project.js && node --check scripts/build.mjs"
+    "lint": "node --check src/index.js && node --check src/project.js && node --check src/project-options.js && node --check scripts/build.mjs"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0"

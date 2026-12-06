@@ -1,5 +1,7 @@
 import { cp, lstat, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { configurePointer, configureRtl, createWorkspace } from "./project-options.js";
+import { applyPresetStyles } from "./preset-stylesheet.generated.js";
 
 export const frameworks = [
   { value: "vite", label: "Vite + React" },
@@ -29,22 +31,46 @@ export async function checkDestination(destination) {
   }
 }
 
-export async function createProject({ name, template, cwd, templatesDirectory }) {
+export async function createProject({
+  name,
+  template,
+  cwd,
+  templatesDirectory,
+  preset,
+  pointer = true,
+  monorepo = false,
+  rtl = false,
+}) {
   const invalidName = validateName(name);
   if (invalidName) throw new Error(invalidName);
   if (!frameworks.some(({ value }) => value === template)) {
     throw new Error(`Unknown template: ${template}`);
   }
   const source = join(templatesDirectory, template);
-  await readdir(source);
+  const entries = await readdir(source);
   const destination = resolve(cwd, name);
   await checkDestination(destination);
-  await mkdir(destination, { recursive: true });
-  await cp(source, destination, { recursive: true, force: false, errorOnExist: true });
-  await rename(join(destination, "gitignore"), join(destination, ".gitignore"));
-  const manifestPath = join(destination, "package.json");
+  const appDirectory = monorepo ? join(destination, "apps/web") : destination;
+  await mkdir(appDirectory, { recursive: true });
+  for (const entry of entries) {
+    await cp(join(source, entry), join(appDirectory, entry), {
+      recursive: true,
+      force: false,
+      errorOnExist: true,
+    });
+  }
+  await rename(join(appDirectory, "gitignore"), join(appDirectory, ".gitignore"));
+  const manifestPath = join(appDirectory, "package.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  manifest.name = name;
+  manifest.name = monorepo ? `${name}-web` : name;
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  if (!pointer) await configurePointer(appDirectory);
+  if (rtl) await configureRtl(appDirectory, template);
+  if (preset) {
+    const stylesheet = join(appDirectory, "src/styles.css");
+    const sourceCss = await readFile(stylesheet, "utf8");
+    await writeFile(stylesheet, applyPresetStyles(sourceCss, preset));
+  }
+  if (monorepo) await createWorkspace(destination, appDirectory, name, manifest);
   return destination;
 }

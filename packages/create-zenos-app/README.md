@@ -32,19 +32,9 @@ bunx @zentara-co/create-zenos-app@latest
 
 The CLI asks for a name, then offers five frameworks. Vite is selected initially. Supplying `my-app` in the command skips the name prompt.
 
-The remaining prompts use single-choice options:
+Use the arrow keys and Enter for the Yes/No choices. The pointer cursor, Git, and dependency installation default to Yes. Monorepo and RTL default to No. Paste a Playground preset code into the optional text field or press Enter to skip it.
 
-```text
-Initialize a new git repository?
-  ● Yes
-  ○ No
-
-Install dependencies with bun?
-  ● Yes
-  ○ No
-```
-
-Both default to Yes. Use the arrow keys and Enter to choose. Press Ctrl+C during setup to cancel before the CLI writes project files.
+Explicit flags such as `--rtl` or `--no-preset` skip their prompts. Press Ctrl+C during setup to cancel before the CLI writes project files.
 
 The project is created inside your current directory. Names must contain 1–100 lowercase letters, numbers, hyphens, or underscores, beginning with a letter or number. Reserved names such as `node_modules` are rejected. Names are directory names, not paths: `.` and `../my-app` are not supported.
 
@@ -72,15 +62,23 @@ Templates are bundled with each CLI version. Existing projects keep the files th
 bunx @zentara-co/create-zenos-app@latest [project-name] [options]
 
 --template <name>  vite, nextjs, astro, react-router, tanstack-start
+--preset <code>    Apply a Zenos Playground theme preset
+--no-preset        Skip the preset prompt
 --git              Initialize Git without prompting
 --no-git           Skip Git initialization
 --install          Install dependencies with Bun without prompting
 --no-install       Skip dependency installation
+--pointer          Use a pointer cursor on enabled buttons (default)
+--no-pointer       Use the browser's default button cursor
+--monorepo         Create a Bun workspace with the app in apps/web
+--no-monorepo      Create a standalone app
+--rtl              Configure right-to-left layout
+--no-rtl           Use left-to-right layout
 --help, -h         Show help
 --version, -v      Show the installed CLI version
 ```
 
-Unspecified choices prompt in an interactive terminal. To run without prompts, provide all four choices:
+Scripts can provide the project name, template, Git choice, and installation choice. When standard input is noninteractive, the other choices use their defaults:
 
 ```sh
 bunx @zentara-co/create-zenos-app@latest my-app --template vite --git --install
@@ -92,7 +90,21 @@ To copy a starter without initializing Git or installing dependencies:
 bunx @zentara-co/create-zenos-app@latest my-app --template astro --no-git --no-install
 ```
 
-A noninteractive invocation with missing choices exits with an error. Conflicting options such as `--git --no-git` are rejected.
+To skip all prompts in an interactive terminal, also pass the pointer, monorepo, RTL, and preset options. The CLI rejects conflicting options such as `--rtl --no-rtl`.
+
+## Configure the starter
+
+```sh
+bunx @zentara-co/create-zenos-app@latest my-app --template vite --preset z1100000 --monorepo --rtl --no-pointer
+```
+
+Copy a preset code from [Zenos Playground](https://zenos-ui.pages.dev/playground/) and pass it to `--preset`. The starter writes the preset's light and dark colors, fonts, and radius to the app stylesheet during generation, including when you pass `--no-install`.
+
+The starter uses a pointer cursor on enabled buttons by default. Use `--no-pointer` for the browser's default button cursor. Links still use the pointer cursor.
+
+`--monorepo` puts the app in `apps/web` and configures Bun workspaces for apps and shared packages. Run `bun install`, `bun run dev`, and `bun run build` from the workspace root. The app stylesheet is `apps/web/src/styles.css`.
+
+`--rtl` sets `dir="rtl"` on the document and configures the Zenos direction provider for React components. Update the document's language and the starter copy for your audience.
 
 ## What the CLI creates
 
@@ -186,6 +198,8 @@ bun packages/create-zenos-app/dist/index.js --help
 ```
 
 The package build refreshes `dist/` and bundled templates from the repository sources. Both `prepack` and `prepublishOnly` rebuild before distribution. The source repository uses Changesets for versions and changelogs; changes to bundled templates also require a CLI release.
+
+When the Playground preset catalog changes, regenerate the bundled preset CSS logic with `node packages/create-zenos-app/scripts/sync-presets.mjs /path/to/zenos` from the starter repository. Both checkouts need their development dependencies installed.
 
 See the [repository README](https://github.com/zentara-co/zenos-starter-template#readme) for workspace commands, browser verification, and the release process.
 

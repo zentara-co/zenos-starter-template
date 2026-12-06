@@ -47,6 +47,10 @@ test("rejects invalid choices and incomplete noninteractive invocations", () => 
     ["../escape"],
     ["app", "--template", "unknown"],
     ["app", "--git", "--no-git"],
+    ["app", "--pointer", "--no-pointer"],
+    ["app", "--monorepo", "--no-monorepo"],
+    ["app", "--rtl", "--no-rtl"],
+    ["app", "--preset", "z1100000", "--no-preset"],
     ["app", "other"],
     ["CON", "--template", "vite", "--no-git", "--no-install"],
   ]) {
@@ -97,4 +101,79 @@ test("installs in the generated directory and preserves projects on failure", as
   assert.equal(failed.status, 1);
   assert.match(failed.stdout, /bun install/);
   assert.ok(await readFile(join(directory, "failed-install/package.json"), "utf8"));
+});
+
+const rtlEntries = {
+  vite: ["index.html", "src/main.tsx"],
+  nextjs: ["src/app/layout.tsx", "src/app/layout.tsx"],
+  astro: ["src/pages/index.astro", "src/components/starter-page.tsx"],
+  "react-router": ["app/root.tsx", "app/root.tsx"],
+  "tanstack-start": ["src/routes/__root.tsx", "src/routes/__root.tsx"],
+};
+
+for (const { value } of frameworks) {
+  test(`creates an RTL ${value} workspace with standard button cursors`, async () => {
+    const name = `workspace-${value}`;
+    const result = run([
+      name,
+      "--template",
+      value,
+      "--no-git",
+      "--no-install",
+      "--monorepo",
+      "--preset",
+      "z1336201",
+      "--rtl",
+      "--no-pointer",
+    ]);
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const root = join(directory, name);
+    const app = join(root, "apps/web");
+    const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+    const appManifest = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
+    assert.deepEqual(manifest.workspaces, ["apps/*", "packages/*"]);
+    assert.equal(manifest.scripts.dev, "bun run --cwd apps/web dev");
+    assert.equal(appManifest.name, `${name}-web`);
+    assert.ok((await readdir(root)).includes(".gitignore"));
+    assert.ok((await readdir(root)).includes("LICENSE"));
+    const [document, react] = rtlEntries[value];
+    assert.match(await readFile(join(app, document), "utf8"), /<html lang="en" dir="rtl"/);
+    const entry = await readFile(join(app, react), "utf8");
+    assert.match(entry, /<DirectionProvider direction="rtl">/);
+    const styles = await readFile(join(app, "src/styles.css"), "utf8");
+    assert.match(styles, /button:enabled\s*\{\s*cursor: auto;/);
+    assert.match(styles, /a\[href\]\s*\{\s*cursor: pointer;/);
+    assert.match(styles, /zenos:preset:theme:start/);
+    assert.match(styles, /@media \(prefers-color-scheme: dark\)/);
+    assert.match(styles, /--font-heading: Georgia/);
+  });
+}
+
+test("keeps the pointer cursor with --pointer", async () => {
+  const result = run([
+    "with-pointer",
+    "--template",
+    "vite",
+    "--no-git",
+    "--no-install",
+    "--pointer",
+  ]);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const styles = await readFile(join(directory, "with-pointer/src/styles.css"), "utf8");
+  assert.match(styles, /button:enabled\s*\{\s*cursor: pointer;/);
+});
+
+test("applies a preset to a standalone app without installing dependencies", async () => {
+  const args = ["--template", "vite", "--no-git", "--no-install", "--preset"];
+  const invalid = run(["invalid-preset", ...args, "z1999999"]);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /valid Zenos Playground preset/);
+  assert.ok(!(await readdir(directory)).includes("invalid-preset"));
+
+  const valid = run(["with-preset", ...args, "z1336201"]);
+  assert.equal(valid.status, 0, valid.stderr + valid.stdout);
+  const styles = await readFile(join(directory, "with-preset/src/styles.css"), "utf8");
+  assert.match(styles, /--radius-sm: 0;/);
+  assert.match(styles, /--font-heading: Georgia/);
+  assert.match(styles, /@import "@zentara-co\/zenos-ui\/tailwind.css";/);
 });
