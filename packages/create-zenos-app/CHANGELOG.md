@@ -1,5 +1,11 @@
 # @zentara-co/create-zenos-app
 
+## 0.2.1
+
+### Patch Changes
+
+- Update all five starter templates to Zenos UI 0.2.8.
+
 ## 0.2.0
 
 ### Minor Changes
