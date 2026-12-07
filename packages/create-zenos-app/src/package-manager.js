@@ -5,6 +5,22 @@ import { join } from "node:path";
 const defaults = { npm: "10.9.2", pnpm: "10.12.4", yarn: "1.22.22", bun: "1.3.4" };
 const versionPattern = /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/;
 
+export function zenosInitCommand(packageManager, feature) {
+  const args = ["@zentara-co/zenos-cli", "init", "--features", feature];
+  switch (packageManager.name) {
+    case "bun":
+      return { command: "bunx", args };
+    case "pnpm":
+      return { command: "pnpm", args: ["dlx", ...args] };
+    case "yarn":
+      if (Number(packageManager.version.split(".")[0]) >= 2) {
+        return { command: "yarn", args: ["dlx", ...args] };
+      }
+    default:
+      return { command: "npx", args: ["--yes", ...args] };
+  }
+}
+
 export function detectPackageManager(requested, env = process.env) {
   if (requested !== undefined && !Object.hasOwn(defaults, requested)) {
     throw new Error("Choose npm, pnpm, yarn, or bun with --package-manager.");

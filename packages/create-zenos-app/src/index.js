@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { checkDestination, createProject, frameworks, validateName } from "./project.js";
 import { decodePreset } from "./preset-stylesheet.generated.js";
-import { detectPackageManager } from "./package-manager.js";
+import { detectPackageManager, zenosInitCommand } from "./package-manager.js";
 
 const usage = `Usage: npx @zentara-co/create-zenos-app@latest [project-name] [options]
 
@@ -20,6 +20,8 @@ Options:
   --package-manager <name>  npm, pnpm, yarn, bun (detected from the caller)
   --install         Install dependencies without prompting
   --no-install      Skip dependency installation
+  --agent-skill     Install Zenos agent instructions and skills
+  --no-agent-skill  Skip Zenos agent instructions and skills
   --pointer         Use a pointer cursor on enabled buttons (default)
   --no-pointer      Use the browser's default button cursor
   --monorepo        Create a Turborepo with the app in apps/web
@@ -60,6 +62,8 @@ async function main() {
       "no-git": { type: "boolean" },
       install: { type: "boolean" },
       "no-install": { type: "boolean" },
+      "agent-skill": { type: "boolean" },
+      "no-agent-skill": { type: "boolean" },
       pointer: { type: "boolean" },
       "no-pointer": { type: "boolean" },
       monorepo: { type: "boolean" },
@@ -78,7 +82,7 @@ async function main() {
   }
   if (positionals.length > 1) throw new Error("Pass only one project name.");
   const packageManager = detectPackageManager(values["package-manager"]);
-  for (const key of ["git", "install", "pointer", "monorepo", "rtl", "preset"]) {
+  for (const key of ["git", "install", "agent-skill", "pointer", "monorepo", "rtl", "preset"]) {
     if (values[key] !== undefined && values[`no-${key}`]) {
       throw new Error(`Use either --${key} or --no-${key}.`);
     }
@@ -156,6 +160,7 @@ async function main() {
   }
   const git = await yesNo("git", "Initialize a new git repository?", true);
   const install = await yesNo("install", `Install dependencies with ${packageManager.name}?`, true);
+  const agentSkill = await yesNo("agent-skill", "Install the zenos agent skill?", false);
   const destination = await createProject({
     name,
     template,
@@ -188,6 +193,19 @@ async function main() {
       log.warn(
         `Project created, but dependency installation failed: ${error.message}\nRetry inside ${name}: ${packageManager.name} install`,
       );
+    }
+  }
+  if (agentSkill) {
+    for (const feature of ["agents", "skills"]) {
+      const { command, args } = zenosInitCommand(packageManager, feature);
+      try {
+        run(command, args, destination);
+      } catch (error) {
+        failed = true;
+        log.warn(
+          `Project created, but Zenos ${feature} installation failed: ${error.message}\nRetry inside ${name}: ${command} ${args.join(" ")}`,
+        );
+      }
     }
   }
   outro(

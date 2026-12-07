@@ -45,6 +45,8 @@ The CLI asks for a name, then offers five frameworks. Vite is selected initially
 
 Use the arrow keys and Enter for the Yes/No choices. The pointer cursor, Git, and dependency installation default to Yes. Monorepo and RTL default to No. Paste a Playground preset code into the optional text field or press Enter to skip it.
 
+The “Install the zenos agent skill?” choice defaults to No. Choose Yes to run both `zenos-cli init --features agents` and `zenos-cli init --features skills` in the generated project root, including for monorepos. These commands use the same package manager as the dependency installation prompt: `bunx` for Bun, `pnpm dlx` for pnpm, `yarn dlx` for Yarn 2+, and `npx --yes` for npm or Yarn Classic. Agent setup can run even when you skip dependency installation.
+
 Explicit flags such as `--rtl` or `--no-preset` skip their prompts. Press Ctrl+C during setup to cancel before the CLI writes project files.
 
 The project is created inside your current directory. Names must contain 1–100 lowercase letters, numbers, hyphens, or underscores, beginning with a letter or number. Reserved names such as `node_modules` are rejected. Names are directory names, not paths: `.` and `../my-app` are not supported.
@@ -80,6 +82,8 @@ npx @zentara-co/create-zenos-app@latest [project-name] [options]
 --package-manager <name>  npm, pnpm, yarn, bun (detected from the caller)
 --install          Install dependencies without prompting
 --no-install       Skip dependency installation
+--agent-skill      Install Zenos agent instructions and skills
+--no-agent-skill   Skip Zenos agent instructions and skills
 --pointer          Use a pointer cursor on enabled buttons (default)
 --no-pointer       Use the browser's default button cursor
 --monorepo         Create a Turborepo with the app in apps/web
@@ -102,7 +106,7 @@ To copy a starter without initializing Git or installing dependencies:
 npx @zentara-co/create-zenos-app@latest my-app --template astro --no-git --no-install
 ```
 
-To skip all prompts in an interactive terminal, also pass the pointer, monorepo, RTL, and preset options. The CLI rejects conflicting options such as `--rtl --no-rtl`.
+To skip all prompts in an interactive terminal, also pass the agent skill, pointer, monorepo, RTL, and preset options. The CLI rejects conflicting options such as `--rtl --no-rtl`. Agent setup defaults to No in noninteractive runs; pass `--agent-skill` to enable it.
 
 ## Configure the starter
 

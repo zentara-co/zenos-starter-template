@@ -77,6 +77,90 @@ test("package-manager override takes precedence over the launcher", async () => 
   assert.ok((await readFile(join(root, "README.md"), "utf8")).includes("pnpm run dev"));
 });
 
+for (const [manager, version, runner, prefix] of [
+  ["npm", "10.9.2", "npx", "--yes "],
+  ["pnpm", "10.12.4", "pnpm", "dlx "],
+  ["yarn", "4.9.2", "yarn", "dlx "],
+  ["yarn", "1.22.22", "npx", "--yes "],
+  ["bun", "1.3.4", "bunx", ""],
+]) {
+  test(`installs agents and skills using ${manager} ${version}`, async () => {
+    const bin = join(directory, `agent-bin-${manager}-${version}`);
+    await mkdir(bin);
+    const executable = join(bin, runner);
+    await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$*" >> agent-commands\n');
+    await chmod(executable, 0o755);
+    const name = `agent-${manager}-${version.replaceAll(".", "-")}`;
+    const result = run([name, "--template", "vite", "--no-git", "--no-install", "--agent-skill"], {
+      ...process.env,
+      PATH: bin,
+      npm_config_user_agent: `${manager}/${version}`,
+    });
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.equal(
+      await readFile(join(directory, name, "agent-commands"), "utf8"),
+      `${prefix}@zentara-co/zenos-cli init --features agents\n${prefix}@zentara-co/zenos-cli init --features skills\n`,
+    );
+  });
+}
+
+test("agent setup honors the manager override and runs at the workspace root", async () => {
+  const bin = join(directory, "agent-override-bin");
+  await mkdir(bin);
+  const executable = join(bin, "bunx");
+  await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$*" >> agent-commands\n');
+  await chmod(executable, 0o755);
+  const result = run(
+    [
+      "agent-override",
+      "--template",
+      "vite",
+      "--no-git",
+      "--no-install",
+      "--agent-skill",
+      "--monorepo",
+      "--package-manager",
+      "bun",
+    ],
+    { ...process.env, PATH: bin, npm_config_user_agent: "npm/10.9.2" },
+  );
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(
+    await readFile(join(directory, "agent-override/agent-commands"), "utf8"),
+    /--features agents\n.*--features skills\n/,
+  );
+});
+
+test("agent setup failures preserve the project and show retry commands", async () => {
+  const bin = join(directory, "agent-failure-bin");
+  await mkdir(bin);
+  const executable = join(bin, "bunx");
+  await writeFile(executable, '#!/bin/sh\nprintf "%s\\n" "$*" >> agent-commands\nexit 42\n');
+  await chmod(executable, 0o755);
+  const result = run(
+    ["agent-failure", "--template", "vite", "--no-git", "--no-install", "--agent-skill"],
+    { ...process.env, PATH: bin, npm_config_user_agent: "bun/1.3.4" },
+  );
+  assert.equal(result.status, 1);
+  for (const feature of ["agents", "skills"]) {
+    assert.ok(result.stdout.includes(`bunx @zentara-co/zenos-cli init --features ${feature}`));
+  }
+  assert.ok(await readFile(join(directory, "agent-failure/package.json"), "utf8"));
+  assert.equal(
+    (await readFile(join(directory, "agent-failure/agent-commands"), "utf8")).trim().split("\n")
+      .length,
+    2,
+  );
+});
+
+test("skips agent setup when declined", async () => {
+  const result = run(
+    ["without-agents", "--template", "vite", "--no-git", "--no-install", "--no-agent-skill"],
+    { ...process.env, PATH: "", npm_config_user_agent: "bun/1.3.4" },
+  );
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+});
+
 for (const { value } of frameworks) {
   test(`creates a standalone ${value} project`, async () => {
     const result = run([value, "--template", value, "--no-git", "--no-install"]);
@@ -104,6 +188,7 @@ test("rejects invalid choices and incomplete noninteractive invocations", () => 
     ["app", "--template", "unknown"],
     ["app", "--template", "vite", "--no-git", "--no-install", "--package-manager", "unknown"],
     ["app", "--git", "--no-git"],
+    ["app", "--agent-skill", "--no-agent-skill"],
     ["app", "--pointer", "--no-pointer"],
     ["app", "--monorepo", "--no-monorepo"],
     ["app", "--rtl", "--no-rtl"],

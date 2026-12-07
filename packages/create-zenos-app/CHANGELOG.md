@@ -1,5 +1,11 @@
 # @zentara-co/create-zenos-app
 
+## 0.2.3
+
+### Patch Changes
+
+- Add an optional agent skill setup prompt that installs Zenos agent instructions and skills using the detected package manager. Support --agent-skill and --no-agent-skill for scripted setup.
+
 ## 0.2.2
 
 ### Patch Changes

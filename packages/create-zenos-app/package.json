@@ -1,6 +1,6 @@
 {
   "name": "@zentara-co/create-zenos-app",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Create a Zenos application with your preferred framework",
   "license": "MIT",
   "repository": {
