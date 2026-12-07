@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import { cancel, intro, isCancel, log, outro, select, text } from "@clack/prompts";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -7,8 +7,9 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { checkDestination, createProject, frameworks, validateName } from "./project.js";
 import { decodePreset } from "./preset-stylesheet.generated.js";
+import { detectPackageManager } from "./package-manager.js";
 
-const usage = `Usage: bunx @zentara-co/create-zenos-app@latest [project-name] [options]
+const usage = `Usage: npx @zentara-co/create-zenos-app@latest [project-name] [options]
 
 Options:
   --template <name>  vite, nextjs, astro, react-router, tanstack-start
@@ -16,11 +17,12 @@ Options:
   --no-preset       Skip the preset prompt
   --git             Initialize Git without prompting
   --no-git          Skip Git initialization
-  --install         Install dependencies with Bun without prompting
+  --package-manager <name>  npm, pnpm, yarn, bun (detected from the caller)
+  --install         Install dependencies without prompting
   --no-install      Skip dependency installation
   --pointer         Use a pointer cursor on enabled buttons (default)
   --no-pointer      Use the browser's default button cursor
-  --monorepo        Create a Bun workspace with the app in apps/web
+  --monorepo        Create a Turborepo with the app in apps/web
   --no-monorepo     Create a standalone app
   --rtl             Configure right-to-left layout
   --no-rtl          Use left-to-right layout
@@ -36,7 +38,11 @@ function answer(value) {
 }
 
 function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
+  const result = spawnSync(command, args, {
+    cwd,
+    stdio: "inherit",
+    shell: process.platform === "win32" && command !== "git",
+  });
   if (result.error || result.status !== 0) {
     throw new Error(result.error?.message ?? `${command} exited with status ${result.status}`);
   }
@@ -47,6 +53,7 @@ async function main() {
     allowPositionals: true,
     options: {
       template: { type: "string" },
+      "package-manager": { type: "string" },
       preset: { type: "string" },
       "no-preset": { type: "boolean" },
       git: { type: "boolean" },
@@ -70,6 +77,7 @@ async function main() {
     );
   }
   if (positionals.length > 1) throw new Error("Pass only one project name.");
+  const packageManager = detectPackageManager(values["package-manager"]);
   for (const key of ["git", "install", "pointer", "monorepo", "rtl", "preset"]) {
     if (values[key] !== undefined && values[`no-${key}`]) {
       throw new Error(`Use either --${key} or --no-${key}.`);
@@ -131,7 +139,7 @@ async function main() {
     );
   }
   const pointer = await yesNo("pointer", "Use a pointer cursor on buttons?", true);
-  const monorepo = await yesNo("monorepo", "Create a monorepo?", false);
+  const monorepo = await yesNo("monorepo", "Create a monorepo with Turborepo?", false);
   const rtl = await yesNo("rtl", "Enable RTL support?", false);
   if (preset === undefined && interactive && !values["no-preset"]) {
     const code = answer(
@@ -147,7 +155,7 @@ async function main() {
     preset = decodePreset(code) ?? undefined;
   }
   const git = await yesNo("git", "Initialize a new git repository?", true);
-  const install = await yesNo("install", "Install dependencies with bun?", true);
+  const install = await yesNo("install", `Install dependencies with ${packageManager.name}?`, true);
   const destination = await createProject({
     name,
     template,
@@ -156,6 +164,7 @@ async function main() {
     pointer,
     monorepo,
     rtl,
+    packageManager,
     templatesDirectory: fileURLToPath(new URL("../templates/", import.meta.url)),
   });
   let failed = false;
@@ -172,17 +181,17 @@ async function main() {
   }
   if (install) {
     try {
-      run("bun", ["install"], destination);
+      run(packageManager.name, ["install"], destination);
       installed = true;
     } catch (error) {
       failed = true;
       log.warn(
-        `Project created, but dependency installation failed: ${error.message}\nRetry inside ${name}: bun install`,
+        `Project created, but dependency installation failed: ${error.message}\nRetry inside ${name}: ${packageManager.name} install`,
       );
     }
   }
   outro(
-    `Project created in ${destination}\n\n  cd ${name}\n${installed ? "" : "  bun install\n"}  bun run dev`,
+    `Project created in ${destination}\n\n  cd ${name}\n${installed ? "" : `  ${packageManager.name} install\n`}  ${packageManager.name} run dev`,
   );
   if (failed) process.exitCode = 1;
 }

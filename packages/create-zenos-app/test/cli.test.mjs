@@ -11,14 +11,70 @@ const directory = await mkdtemp(join(tmpdir(), "create-zenos-app-test-"));
 const cli = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 after(() => rm(directory, { recursive: true, force: true }));
 
-function run(args, env = process.env) {
+function run(args, env = { ...process.env, npm_config_user_agent: "npm/10.9.2" }) {
   return spawnSync(process.execPath, [cli, ...args], { cwd: directory, encoding: "utf8", env });
 }
 
 test("help and version work without a terminal", async () => {
+  assert.ok((await readFile(cli, "utf8")).startsWith("#!/usr/bin/env node\n"));
   assert.equal(run(["--help"]).status, 0);
   const manifest = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(run(["--version"]).stdout.trim(), manifest.version);
+});
+
+for (const [manager, version] of [
+  ["npm", "10.9.2"],
+  ["pnpm", "10.12.4"],
+  ["yarn", "4.9.2"],
+  ["bun", "1.3.4"],
+]) {
+  test(`detects ${manager} and installs without any other package manager on PATH`, async () => {
+    const bin = join(directory, `bin-${manager}`);
+    await mkdir(bin);
+    await symlink(process.execPath, join(bin, "node"));
+    const installer = join(bin, manager);
+    await writeFile(installer, '#!/bin/sh\nprintf "%s" "$1" > install-argument\n');
+    await chmod(installer, 0o755);
+    const env = { ...process.env, PATH: bin, npm_config_user_agent: `${manager}/${version}` };
+    const name = `detected-${manager}`;
+    const result = spawnSync(
+      cli,
+      [name, "--template", "vite", "--monorepo", "--no-git", "--install"],
+      { cwd: directory, encoding: "utf8", env },
+    );
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    const root = join(directory, name);
+    assert.equal(await readFile(join(root, "install-argument"), "utf8"), "install");
+    assert.match(result.stdout, new RegExp(`${manager} run dev`));
+    const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+    assert.equal(manifest.packageManager, `${manager}@${version}`);
+    const readme = await readFile(join(root, "apps/web/README.md"), "utf8");
+    assert.ok(readme.includes(`${manager} install`));
+    assert.ok(readme.includes(`${manager} run dev`));
+    if (manager !== "bun") assert.ok(!readme.includes("bun "));
+    if (manager === "pnpm")
+      assert.match(await readFile(join(root, "pnpm-workspace.yaml"), "utf8"), /apps\/\*/);
+    if (manager === "yarn")
+      assert.equal(await readFile(join(root, ".yarnrc.yml"), "utf8"), "nodeLinker: node-modules\n");
+  });
+}
+
+test("package-manager override takes precedence over the launcher", async () => {
+  const result = run([
+    "override-manager",
+    "--template",
+    "vite",
+    "--no-git",
+    "--no-install",
+    "--package-manager",
+    "pnpm",
+  ]);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  const root = join(directory, "override-manager");
+  const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  assert.match(manifest.packageManager, /^pnpm@/);
+  assert.match(result.stdout, /pnpm install/);
+  assert.ok((await readFile(join(root, "README.md"), "utf8")).includes("pnpm run dev"));
 });
 
 for (const { value } of frameworks) {
@@ -46,6 +102,7 @@ test("rejects invalid choices and incomplete noninteractive invocations", () => 
     [],
     ["../escape"],
     ["app", "--template", "unknown"],
+    ["app", "--template", "vite", "--no-git", "--no-install", "--package-manager", "unknown"],
     ["app", "--git", "--no-git"],
     ["app", "--pointer", "--no-pointer"],
     ["app", "--monorepo", "--no-monorepo"],
@@ -89,17 +146,21 @@ test("uses existing empty directories", async () => {
 test("installs in the generated directory and preserves projects on failure", async () => {
   const bin = join(directory, "bin");
   await mkdir(bin);
-  const bun = join(bin, "bun");
-  await writeFile(bun, '#!/bin/sh\nprintf "%s" "$1" > install-argument\nexit 0\n');
-  await chmod(bun, 0o755);
-  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  const npm = join(bin, "npm");
+  await writeFile(npm, '#!/bin/sh\nprintf "%s" "$1" > install-argument\nexit 0\n');
+  await chmod(npm, 0o755);
+  const env = {
+    ...process.env,
+    npm_config_user_agent: "npm/10.9.2",
+    PATH: `${bin}:${process.env.PATH}`,
+  };
   const result = run(["installed", "--template", "vite", "--no-git", "--install"], env);
   assert.equal(result.status, 0, result.stderr + result.stdout);
   assert.equal(await readFile(join(directory, "installed/install-argument"), "utf8"), "install");
-  await writeFile(bun, "#!/bin/sh\nexit 42\n");
+  await writeFile(npm, "#!/bin/sh\nexit 42\n");
   const failed = run(["failed-install", "--template", "vite", "--no-git", "--install"], env);
   assert.equal(failed.status, 1);
-  assert.match(failed.stdout, /bun install/);
+  assert.match(failed.stdout, /npm install/);
   assert.ok(await readFile(join(directory, "failed-install/package.json"), "utf8"));
 });
 
@@ -132,7 +193,20 @@ for (const { value } of frameworks) {
     const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
     const appManifest = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
     assert.deepEqual(manifest.workspaces, ["apps/*", "packages/*"]);
-    assert.equal(manifest.scripts.dev, "bun run --cwd apps/web dev");
+    assert.equal(manifest.scripts.dev, "turbo run dev");
+    assert.equal(manifest.scripts.build, "turbo run build");
+    assert.equal(manifest.packageManager, "npm@10.9.2");
+    assert.ok(manifest.devDependencies.turbo);
+    const turbo = JSON.parse(await readFile(join(root, "turbo.json"), "utf8"));
+    assert.deepEqual(turbo.tasks.build.dependsOn, ["^build"]);
+    assert.deepEqual(turbo.tasks.dev, { cache: false, persistent: true });
+    assert.equal(turbo.tasks.format.cache, false);
+    const output =
+      value === "nextjs" ? ".next/**" : value === "react-router" ? "build/**" : "dist/**";
+    assert.ok(turbo.tasks.build.outputs.includes(output));
+    const server = value === "nextjs" || value === "react-router" ? "start" : "preview";
+    assert.deepEqual(turbo.tasks[server], { dependsOn: ["build"], cache: false, persistent: true });
+    assert.match(await readFile(join(root, ".gitignore"), "utf8"), /^\.turbo\/$/m);
     assert.equal(appManifest.name, `${name}-web`);
     assert.ok((await readdir(root)).includes(".gitignore"));
     assert.ok((await readdir(root)).includes("LICENSE"));

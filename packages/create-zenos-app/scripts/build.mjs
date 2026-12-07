@@ -1,4 +1,4 @@
-import { chmod, cp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -49,10 +49,5 @@ for (const { value } of frameworks) {
   await cp(join(root, ".gitignore"), join(target, "gitignore"));
   await cp(join(root, "ASSETS.md"), join(target, "ASSETS.md"));
   await cp(join(packageDirectory, "LICENSE"), join(target, "LICENSE"));
-  const readme = await readFile(join(target, "README.md"), "utf8");
-  await writeFile(
-    join(target, "README.md"),
-    readme.replaceAll("pnpm ", "bun run ").replaceAll("bun run install", "bun install"),
-  );
 }
 console.log(`Built CLI and ${frameworks.length} templates.`);

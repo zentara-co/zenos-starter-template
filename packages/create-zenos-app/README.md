@@ -4,20 +4,31 @@
 
 Create a React 19 and TypeScript application with [Zenos UI](https://zenos-ui.pages.dev), Tailwind CSS v4, Oxfmt, and Oxlint. Choose Vite, Next.js, Astro, React Router, or TanStack Start. Each generated application owns its source and dependencies and runs independently of the template repository.
 
-`@zentara-co/create-zenos-app` is a public npm package. Run its executable with Bun without installing it in your application:
+`@zentara-co/create-zenos-app` is a public npm package. Run its executable with npm without installing it in your application:
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest my-app
+npx @zentara-co/create-zenos-app@latest my-app
 cd my-app
-bun run dev
+npm run dev
 ```
 
 [GitHub](https://github.com/zentara-co/zenos-starter-template) · [Zenos documentation](https://zenos-ui.pages.dev/getting-started/introduction/) · [Report an issue](https://github.com/zentara-co/zenos-starter-template/issues)
 
+The CLI runs on Node.js and detects the package manager used to launch it:
+
+```sh
+npx @zentara-co/create-zenos-app@latest my-app
+pnpm dlx @zentara-co/create-zenos-app@latest my-app
+yarn dlx @zentara-co/create-zenos-app@latest my-app
+bunx @zentara-co/create-zenos-app@latest my-app
+```
+
+Yarn Classic users can use `yarn create @zentara-co/zenos-app my-app`. Installation and generated README commands use the detected package manager. Use `--package-manager npm|pnpm|yarn|bun` to override it. Direct Node.js invocation defaults to npm. The examples below use npm.
+
 ## Requirements
 
-- Bun 1.2 or newer to run the CLI and install dependencies.
-- Node.js 22.14 or newer for framework tools.
+- npm, pnpm, Yarn, or Bun to install dependencies. Bun is optional.
+- Node.js 22.14 or newer to run the CLI and framework tools.
 - Git if you choose to initialize a repository.
 
 Installation from the public npm registry does not require a login, token, or repository access.
@@ -27,7 +38,7 @@ Installation from the public npm registry does not require a login, token, or re
 Omit the project name to enter it at the prompt:
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest
+npx @zentara-co/create-zenos-app@latest
 ```
 
 The CLI asks for a name, then offers five frameworks. Vite is selected initially. Supplying `my-app` in the command skips the name prompt.
@@ -51,7 +62,7 @@ Existing empty directories can be used. Nonempty directories and symlink destina
 Pass the template name to skip framework selection:
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest my-app --template nextjs
+npx @zentara-co/create-zenos-app@latest my-app --template nextjs
 ```
 
 Templates are bundled with each CLI version. Existing projects keep the files they were generated with; updating the CLI does not update an application's source or dependencies.
@@ -59,18 +70,19 @@ Templates are bundled with each CLI version. Existing projects keep the files th
 ## Command reference
 
 ```text
-bunx @zentara-co/create-zenos-app@latest [project-name] [options]
+npx @zentara-co/create-zenos-app@latest [project-name] [options]
 
 --template <name>  vite, nextjs, astro, react-router, tanstack-start
 --preset <code>    Apply a Zenos Playground theme preset
 --no-preset        Skip the preset prompt
 --git              Initialize Git without prompting
 --no-git           Skip Git initialization
---install          Install dependencies with Bun without prompting
+--package-manager <name>  npm, pnpm, yarn, bun (detected from the caller)
+--install          Install dependencies without prompting
 --no-install       Skip dependency installation
 --pointer          Use a pointer cursor on enabled buttons (default)
 --no-pointer       Use the browser's default button cursor
---monorepo         Create a Bun workspace with the app in apps/web
+--monorepo         Create a Turborepo with the app in apps/web
 --no-monorepo      Create a standalone app
 --rtl              Configure right-to-left layout
 --no-rtl           Use left-to-right layout
@@ -81,13 +93,13 @@ bunx @zentara-co/create-zenos-app@latest [project-name] [options]
 Scripts can provide the project name, template, Git choice, and installation choice. When standard input is noninteractive, the other choices use their defaults:
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest my-app --template vite --git --install
+npx @zentara-co/create-zenos-app@latest my-app --template vite --git --install
 ```
 
 To copy a starter without initializing Git or installing dependencies:
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest my-app --template astro --no-git --no-install
+npx @zentara-co/create-zenos-app@latest my-app --template astro --no-git --no-install
 ```
 
 To skip all prompts in an interactive terminal, also pass the pointer, monorepo, RTL, and preset options. The CLI rejects conflicting options such as `--rtl --no-rtl`.
@@ -95,14 +107,14 @@ To skip all prompts in an interactive terminal, also pass the pointer, monorepo,
 ## Configure the starter
 
 ```sh
-bunx @zentara-co/create-zenos-app@latest my-app --template vite --preset z1100000 --monorepo --rtl --no-pointer
+npx @zentara-co/create-zenos-app@latest my-app --template vite --preset z1100000 --monorepo --rtl --no-pointer
 ```
 
 Copy a preset code from [Zenos Playground](https://zenos-ui.pages.dev/playground/) and pass it to `--preset`. The starter writes the preset's light and dark colors, fonts, and radius to the app stylesheet during generation, including when you pass `--no-install`.
 
 The starter uses a pointer cursor on enabled buttons by default. Use `--no-pointer` for the browser's default button cursor. Links still use the pointer cursor.
 
-`--monorepo` puts the app in `apps/web` and configures Bun workspaces for apps and shared packages. Run `bun install`, `bun run dev`, and `bun run build` from the workspace root. The app stylesheet is `apps/web/src/styles.css`.
+`--monorepo` puts the app in `apps/web` and configures Turborepo with workspaces for the selected package manager for apps and shared packages. Run `npm install`, `npm run dev`, and `npm run build` from the workspace root. Turbo runs workspace tasks, caches framework build outputs, and builds dependencies first. Development servers, type checks, and formatting run without caching. Edit `turbo.json` to configure tasks; `.turbo/` is ignored by Git. The app stylesheet is `apps/web/src/styles.css`.
 
 `--rtl` sets `dir="rtl"` on the document and configures the Zenos direction provider for React components. Update the document's language and the starter copy for your audience.
 
@@ -117,9 +129,9 @@ Each starter includes:
 - A font stylesheet for Montserrat, SUSE, Albert Sans, and Geist Mono.
 - Local SVG assets and an `ASSETS.md` attribution file.
 - Oxfmt, Oxlint, `.gitignore`, and an MIT license.
-- A README with Bun commands for that framework.
+- A README with commands for the selected package manager for that framework.
 
-The project name is written into `package.json`. If enabled, Git initialization creates a repository with a `main` branch, without a commit or remote. Installation runs `bun install` in the generated directory.
+The project name is written into `package.json`. If enabled, Git initialization creates a repository with a `main` branch, without a commit or remote. Installation runs the selected package manager’s `install` command in the generated directory.
 
 Dependency directories, build output, framework-generated files, and source `.env` files are excluded from the template snapshot. An `.env.example` file is retained when present.
 
@@ -129,26 +141,26 @@ If you skipped dependency installation:
 
 ```sh
 cd my-app
-bun install
+npm install
 ```
 
 Start development:
 
 ```sh
-bun run dev
+npm run dev
 ```
 
 All starters also provide:
 
 ```sh
-bun run build
-bun run typecheck
-bun run lint
-bun run format
-bun run format:check
+npm run build
+npm run typecheck
+npm run lint
+npm run format
+npm run format:check
 ```
 
-After building, use `bun run start` for Next.js and React Router. Use `bun run preview` for Vite, Astro, and TanStack Start.
+After building, use `npm run start` for Next.js and React Router. Use `npm run preview` for Vite, Astro, and TanStack Start.
 
 ### Components and styling
 
@@ -169,10 +181,10 @@ The CLI keeps the generated project, prints a retry command, and returns a nonze
 ```sh
 cd my-app
 git init
-bun install
+npm install
 ```
 
-Only retry the operation that failed. Confirm Git or Bun is on your PATH and that your dependency registry is reachable.
+Only retry the operation that failed. Confirm Git or the selected package manager is on your PATH and that your dependency registry is reachable.
 
 ### The destination already exists
 
@@ -194,7 +206,7 @@ The CLI source and five template sources live in the [starter repository](https:
 pnpm install
 pnpm --filter @zentara-co/create-zenos-app build
 pnpm --filter @zentara-co/create-zenos-app test
-bun packages/create-zenos-app/dist/index.js --help
+node packages/create-zenos-app/dist/index.js --help
 ```
 
 The package build refreshes `dist/` and bundled templates from the repository sources. Both `prepack` and `prepublishOnly` rebuild before distribution. The source repository uses Changesets for versions and changelogs; changes to bundled templates also require a CLI release.

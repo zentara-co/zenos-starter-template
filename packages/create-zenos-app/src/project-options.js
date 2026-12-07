@@ -68,33 +68,64 @@ ${indent}</DirectionProvider>`;
   );
 }
 
-export async function createWorkspace(destination, appDirectory, name, appManifest) {
+export async function createWorkspace(
+  destination,
+  appDirectory,
+  name,
+  appManifest,
+  packageManager,
+) {
+  const manager = packageManager.name;
   const scripts = Object.fromEntries(
-    Object.keys(appManifest.scripts).map((script) => [script, `bun run --cwd apps/web ${script}`]),
+    Object.keys(appManifest.scripts).map((script) => [script, `turbo run ${script}`]),
   );
+  const tasks = {
+    build: {
+      dependsOn: ["^build"],
+      outputs: ["dist/**", "build/**", ".next/**", "!.next/cache/**", ".output/**"],
+    },
+    dev: { cache: false, persistent: true },
+    typecheck: { dependsOn: ["^build"], cache: false },
+    lint: {},
+    format: { cache: false },
+    "format:check": {},
+  };
+  for (const script of ["start", "preview"]) {
+    if (script in scripts) tasks[script] = { dependsOn: ["build"], cache: false, persistent: true };
+  }
   const manifest = {
     name,
     private: true,
+    packageManager: `${manager}@${packageManager.version}`,
     workspaces: ["apps/*", "packages/*"],
     scripts,
+    devDependencies: { turbo: "^2.11.14" },
     engines: appManifest.engines,
   };
   await writeFile(join(destination, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  await writeFile(
+    join(destination, "turbo.json"),
+    `${JSON.stringify({ $schema: "https://turbo.build/schema.json", globalDependencies: [".env*", "apps/*/.env*", "packages/*/.env*"], tasks }, null, 2)}\n`,
+  );
   for (const file of [".gitignore", "LICENSE"]) {
     await rename(join(appDirectory, file), join(destination, file));
   }
+  const ignorePath = join(destination, ".gitignore");
+  await writeFile(ignorePath, `${await readFile(ignorePath, "utf8")}\n.turbo/\n`);
   await writeFile(
     join(destination, "README.md"),
     `# ${name}
 
-This Bun workspace contains the Zenos starter app in [apps/web](apps/web/README.md).
+This Turborepo uses ${manager} workspaces and contains the Zenos starter app in [apps/web](apps/web/README.md).
 
 \`\`\`sh
-bun install
-bun run dev
+${manager} install
+${manager} run dev
 \`\`\`
 
-Run \`bun run build\` or \`bun run typecheck\` from the workspace root to check the app. Put shared packages under \`packages/\` and add application styles in \`apps/web/src/styles.css\`.
+Run \`${manager} run build\`, \`${manager} run typecheck\`, or \`${manager} run lint\` from the workspace root. Turbo runs tasks across workspace packages and caches build outputs. Development servers and formatting run without caching.
+
+Put shared packages under \`packages/\` and add application styles in \`apps/web/src/styles.css\`. Configure task dependencies and outputs in [turbo.json](turbo.json). To run a task for the web app only, use \`${manager} run build ${manager === "npm" ? "-- " : ""}--filter=${appManifest.name}\`.
 `,
   );
 }

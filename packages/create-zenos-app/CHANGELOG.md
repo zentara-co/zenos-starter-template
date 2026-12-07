@@ -1,5 +1,12 @@
 # @zentara-co/create-zenos-app
 
+## 0.2.2
+
+### Patch Changes
+
+- Run the CLI on Node.js and detect npm, pnpm, Yarn, or Bun from the launcher. Use the selected package manager for installation, generated commands, and Turborepo workspace configuration. Add a `--package-manager` override and remove the Bun engine requirement.
+- Generate Turborepo task configuration and a Turbo dependency for generated monorepos. Run workspace scripts through Turbo, cache framework build outputs, and keep development servers and formatting uncached.
+
 ## 0.2.1
 
 ### Patch Changes

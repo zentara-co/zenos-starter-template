@@ -2,6 +2,7 @@ import { cp, lstat, mkdir, readFile, readdir, rename, writeFile } from "node:fs/
 import { join, resolve } from "node:path";
 import { configurePointer, configureRtl, createWorkspace } from "./project-options.js";
 import { applyPresetStyles } from "./preset-stylesheet.generated.js";
+import { configurePackageManager } from "./package-manager.js";
 
 export const frameworks = [
   { value: "vite", label: "Vite + React" },
@@ -40,6 +41,7 @@ export async function createProject({
   pointer = true,
   monorepo = false,
   rtl = false,
+  packageManager = { name: "npm", version: "10.9.2" },
 }) {
   const invalidName = validateName(name);
   if (invalidName) throw new Error(invalidName);
@@ -63,6 +65,7 @@ export async function createProject({
   const manifestPath = join(appDirectory, "package.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   manifest.name = monorepo ? `${name}-web` : name;
+  if (!monorepo) manifest.packageManager = `${packageManager.name}@${packageManager.version}`;
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   if (!pointer) await configurePointer(appDirectory);
   if (rtl) await configureRtl(appDirectory, template);
@@ -71,6 +74,16 @@ export async function createProject({
     const sourceCss = await readFile(stylesheet, "utf8");
     await writeFile(stylesheet, applyPresetStyles(sourceCss, preset));
   }
-  if (monorepo) await createWorkspace(destination, appDirectory, name, manifest);
+  const readmePath = join(appDirectory, "README.md");
+  const readme = await readFile(readmePath, "utf8");
+  await writeFile(
+    readmePath,
+    readme
+      .replaceAll("pnpm ", `${packageManager.name} run `)
+      .replaceAll(`${packageManager.name} run install`, `${packageManager.name} install`),
+  );
+  if (monorepo) await createWorkspace(destination, appDirectory, name, manifest, packageManager);
+  if (monorepo || packageManager.name === "yarn")
+    await configurePackageManager(destination, packageManager);
   return destination;
 }
